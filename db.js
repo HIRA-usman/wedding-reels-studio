@@ -1,9 +1,9 @@
 const fs = require('fs');
 const path = require('path');
 const initSqlJs = require('sql.js');
-const { Pool } = require('pg');
 
 const USE_PG = Boolean(process.env.DATABASE_URL);
+const { Pool } = USE_PG ? require('pg') : {};
 const DATA_DIR = process.env.DATA_DIR || __dirname;
 const DB_PATH = path.join(DATA_DIR, 'wedding_reels.db');
 

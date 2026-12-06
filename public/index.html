@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>the wedding edit. — Shared Creative Space</title>
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#7c5dfa" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="the wedding edit" />
+  <link rel="apple-touch-icon" href="/icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f7f6fb;
+      color: #1e1b2e;
+      padding-bottom: env(safe-area-inset-bottom);
+      -webkit-tap-highlight-color: transparent;
+    }
+    @media (max-width: 1023px) {
+      input, select, textarea {
+        font-size: 16px !important;
+      }
+    }
+  </style>
+</head>
+
+<body class="min-h-screen flex flex-col">
+  <canvas id="confettiCanvas" class="pointer-events-none fixed inset-0 z-[100]"></canvas>
+
+  <!-- Top Bar -->
+  <header class="bg-white/90 backdrop-blur-md border-b border-slate-200/70 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <button id="mobileMenuBtn" type="button" class="lg:hidden p-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50" aria-label="Open menu">
+          ☰
+        </button>
+        <div class="w-10 h-10 rounded-2xl bg-[#ede9fe] flex items-center justify-center text-[#7c5dfa] shadow-sm">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 3a9 9 0 0 1 5.6 16M12 21a9 9 0 0 1-5.6-16M3 12h18" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight tracking-tight">the wedding edit.</h1>
+          <p class="text-[11px] text-slate-500">Your shared creative space</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <button id="syncStatusBtn" type="button"
+          class="hidden sm:inline-flex px-3 py-1.5 text-xs font-semibold rounded-full border border-emerald-200 bg-emerald-50 text-emerald-700">
+          🟢 Online
+        </button>
+
+        <button id="openAuthModalBtn" type="button"
+          class="flex items-center gap-2 bg-[#f5efe9] hover:bg-[#efe6dd] rounded-full pl-1.5 pr-3 py-1 transition">
+          <span id="currentUserAvatar"
+            class="w-7 h-7 rounded-full bg-[#e6d5c3] text-slate-800 text-xs font-bold flex items-center justify-center overflow-hidden">👤</span>
+          <span id="currentUserLabel" class="text-xs font-semibold text-slate-800 hidden sm:inline">Sign in</span>
+        </button>
+        <select id="currentUserSelect" class="hidden" aria-label="Switch active user"></select>
+      </div>
+    </div>
+  </header>
+
+  <!-- App Shell -->
+  <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <!-- Sidebar -->
+    <aside id="sidebarNav" class="hidden lg:block lg:col-span-3 space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200/70 p-3 shadow-sm space-y-1">
+        <div class="px-3 pt-1 pb-2 text-[10px] font-bold tracking-widest text-slate-400 uppercase">Workspace</div>
+        <button data-nav="overview" class="nav-item w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition">
+          <span>⊞</span><span>Overview</span>
+        </button>
+        <button data-nav="reels" class="nav-item w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium bg-[#ede9fe] text-[#5b3fd9] font-semibold transition">
+          <span>🎬</span><span>All reels</span>
+        </button>
+        <button data-nav="add-reel" class="nav-item w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition">
+          <span>⊕</span><span>Add reel</span>
+        </button>
+        <button data-nav="inspos" class="nav-item w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition">
+          <span>🔖</span><span>Saved ideas</span>
+        </button>
+        <button data-nav="schedule" class="nav-item w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition">
+          <span>📅</span><span>Schedule</span>
+        </button>
+        <button data-nav="messages" class="nav-item w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition">
+          <span>💬</span><span>Messages</span>
+        </button>
+        <button data-nav="settings" class="nav-item w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition">
+          <span>⚙️</span><span>Settings</span>
+        </button>
+
+        <div class="px-3 pt-4 pb-1.5 text-[10px] font-bold tracking-widest text-slate-400 uppercase border-t border-slate-100 mt-3">Events</div>
+        <button data-event="Dholki" class="event-jump w-full flex items-center gap-2.5 px-3 py-1.5 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-50">
+          <span class="w-2 h-2 rounded-full bg-[#8b5cf6]"></span><span>Dholki</span>
+        </button>
+        <button data-event="Mehndi" class="event-jump w-full flex items-center gap-2.5 px-3 py-1.5 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-50">
+          <span class="w-2 h-2 rounded-full bg-[#eab308]"></span><span>Mehndi</span>
+        </button>
+        <button data-event="Nikkah" class="event-jump w-full flex items-center gap-2.5 px-3 py-1.5 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-50">
+          <span class="w-2 h-2 rounded-full bg-[#ec4899]"></span><span>Nikkah</span>
+        </button>
+        <button data-event="Baraat" class="event-jump w-full flex items-center gap-2.5 px-3 py-1.5 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-50">
+          <span class="w-2 h-2 rounded-full bg-[#f97316]"></span><span>Baraat</span>
+        </button>
+        <button data-event="Walima" class="event-jump w-full flex items-center gap-2.5 px-3 py-1.5 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-50">
+          <span class="w-2 h-2 rounded-full bg-[#10b981]"></span><span>Walima</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="lg:col-span-9 space-y-6">
+      <!-- 1. OVERVIEW VIEW -->
+      <section id="view-overview" class="hidden space-y-5">
+        <div class="rounded-3xl bg-gradient-to-r from-[#e5ddfb] via-[#ebe5fc] to-[#f4e4dc] p-6 sm:p-8 relative overflow-hidden border border-purple-100">
+          <div class="max-w-md relative z-10">
+            <div class="text-[11px] font-bold tracking-widest text-[#6d4ce6] uppercase mb-2">THE WEDDING PROJECT / 01</div>
+            <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 leading-tight mb-2">
+              Good times.<br />Great content.
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-600">Let's give this wedding its own highlight reel.</p>
+          </div>
+          <!-- Abstract Phone Illustration -->
+          <div class="hidden sm:flex items-center justify-center absolute right-8 top-1/2 -translate-y-1/2 w-36 h-36 rounded-full bg-[#f3d9c8]/70">
+            <div class="w-20 h-28 rounded-2xl bg-white border-2 border-[#b7a5f5] rotate-12 flex items-center justify-center shadow-md">
+              <div class="w-9 h-9 rounded-full bg-[#f5e1e8] flex items-center justify-center text-[#7c5dfa]">▶</div>
+            </div>
+            <span class="absolute -top-1 -left-4 bg-[#f5dc8c] px-2 py-1 rounded-lg text-xs shadow-sm -rotate-12">💛</span>
+            <span class="absolute bottom-1 -left-6 text-white text-lg">✦</span>
+          </div>
+        </div>
+
+        <div id="overviewStats" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+
+        <div class="bg-white rounded-2xl border border-slate-200/70 p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-bold text-slate-900 text-base">Up next</h3>
+            <button type="button" onclick="navigateTo('reels')" class="text-xs font-semibold text-[#7c5dfa] hover:underline">View all</button>
+          </div>
+          <div id="overviewUpNext" class="space-y-2.5"></div>
+        </div>
+
+        <div class="rounded-2xl bg-[#f7eae4] border border-[#edd9cf] p-5">
+          <div class="text-[10px] font-bold tracking-widest text-slate-500 uppercase mb-1">A LITTLE REMINDER</div>
+          <div class="font-bold text-slate-900 text-sm">Make memories, not just reels.</div>
+          <div class="text-xs text-slate-600 mt-0.5">Enjoy the wedding too. ♡</div>
+        </div>
+      </section>
+
+      <!-- 2. ALL REELS VIEW -->
+      <section id="view-reels" class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-bold text-slate-900">Reel collection</h2>
+            <p class="text-xs text-slate-500">All the ideas, all the little moments.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="searchInput" type="text" placeholder="Search reels..."
+              class="w-36 sm:w-48 px-3 py-1.5 text-xs sm:text-sm bg-white border border-slate-200 rounded-full focus:outline-none focus:ring-2 focus:ring-[#c4b5fd]" />
+            <button id="openAddReelBtn" type="button"
+              class="px-4 py-2 text-xs sm:text-sm font-semibold bg-[#7c5dfa] hover:bg-[#6a48f0] text-white rounded-full shadow-sm transition">
+              + New reel
+            </button>
+          </div>
+        </div>
+
+        <!-- Event Filter Pills -->
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button data-ceremony-pill="" class="ceremony-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#ede9fe] text-[#5b3fd9]">All</button>
+          <button data-ceremony-pill="Dholki" class="ceremony-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:bg-slate-50">Dholki</button>
+          <button data-ceremony-pill="Mehndi" class="ceremony-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:bg-slate-50">Mehndi</button>
+          <button data-ceremony-pill="Nikkah" class="ceremony-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:bg-slate-50">Nikkah</button>
+          <button data-ceremony-pill="Baraat" class="ceremony-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:bg-slate-50">Baraat</button>
+          <button data-ceremony-pill="Walima" class="ceremony-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:bg-slate-50">Walima</button>
+        </div>
+
+        <!-- Secondary Filters -->
+        <div class="flex flex-wrap gap-2">
+          <select id="filterCast" class="px-3 py-1.5 text-xs border border-slate-200 rounded-full bg-white text-slate-600">
+            <option value="">Any Cast Size</option>
+            <option>1 Person (Solo)</option>
+            <option>2 People (Duo)</option>
+            <option>Group (3+)</option>
+          </select>
+          <select id="filterPerson" class="px-3 py-1.5 text-xs border border-slate-200 rounded-full bg-white text-slate-600">
+            <option value="">All Participants</option>
+          </select>
+          <select id="filterStatus" class="px-3 py-1.5 text-xs border border-slate-200 rounded-full bg-white text-slate-600">
+            <option value="">All Statuses</option>
+            <option>Idea</option>
+            <option>Assigned</option>
+            <option>Filming</option>
+            <option>Posted</option>
+          </select>
+        </div>
+
+        <!-- Reels Grid -->
+        <div id="reelsList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </section>
+
+      <!-- 3. ADD REEL VIEW -->
+      <section id="view-add-reel" class="hidden space-y-4">
+        <div>
+          <h2 class="text-xl font-bold text-slate-900">Create a reel</h2>
+          <p class="text-xs text-slate-500">Every great edit starts with a little idea.</p>
+        </div>
+
+        <div class="rounded-2xl bg-[#ede9fe]/70 border border-purple-100 p-4 flex items-center gap-3">
+          <span class="text-xl text-[#7c5dfa]">✦</span>
+          <div>
+            <div class="text-sm font-bold text-[#5b3fd9]">What's the vision?</div>
+            <div class="text-xs text-[#6d4ce6]">Give your next reel or pic a name, event, who's in it & upload media.</div>
+          </div>
+        </div>
+
+        <form id="reelForm" class="bg-white rounded-2xl border border-slate-200/70 p-5 shadow-sm space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Reel / Pic name *</label>
+            <input name="title" type="text" required placeholder="e.g., The cousins transition"
+              class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#c4b5fd]" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Wedding event</label>
+              <select name="ceremony" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-white">
+                <option>Dholki</option>
+                <option>Mehndi</option>
+                <option>Nikkah</option>
+                <option>Baraat</option>
+                <option>Walima</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">How many people?</label>
+              <select name="cast_size" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-white">
+                <option>1 Person (Solo)</option>
+                <option selected>2 People (Duo)</option>
+                <option>Group (3+)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Status</label>
+              <select name="status" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-white">
+                <option>Idea</option>
+                <option>Assigned</option>
+                <option>Filming</option>
+                <option>Posted</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Upload Video (MP4 / MOV)</label>
+              <input name="video" type="file" accept="video/*"
+                class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:bg-[#ede9fe] file:text-[#5b3fd9] file:font-semibold" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Upload Pic / Photo (JPG / PNG)</label>
+              <input name="cover" type="file" accept="image/*"
+                class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:bg-[#fef3c7] file:text-amber-800 file:font-semibold" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Instagram reference</label>
+            <input name="instagram_url" type="url" placeholder="Paste a reel link (https://www.instagram.com/reel/...)"
+              class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Assign participants</label>
+            <div id="reelAssigneesCheckboxes" class="flex flex-wrap gap-2 pt-1"></div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Creative notes</label>
+            <textarea name="notes" rows="2" placeholder="Outfits, transitions, choreography..."
+              class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl"></textarea>
+          </div>
+
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="navigateTo('reels')"
+              class="px-4 py-2 text-sm text-slate-600 border border-slate-200 hover:bg-slate-50 rounded-full">Cancel</button>
+            <button type="submit"
+              class="px-5 py-2 text-sm font-semibold bg-[#7c5dfa] hover:bg-[#6a48f0] text-white rounded-full shadow-sm">Create reel</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- 4. SAVED IDEAS / INSPOS VIEW -->
+      <section id="view-inspos" class="hidden space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-bold text-slate-900">Inspiration library</h2>
+            <p class="text-xs text-slate-500">Things we definitely need to recreate.</p>
+          </div>
+          <button id="openAddInspoBtn" type="button"
+            class="px-4 py-2 text-xs sm:text-sm font-semibold bg-[#7c5dfa] hover:bg-[#6a48f0] text-white rounded-full shadow-sm transition">
+            + Add inspo
+          </button>
+        </div>
+
+        <div class="rounded-2xl bg-[#f7eae4] border border-[#edd9cf] p-4">
+          <div class="text-sm font-bold text-[#7c3f2c]">Save now. Film later.</div>
+          <div class="text-xs text-[#9c5a44]">Your little collection of outfit, pose, decor & reel inspiration.</div>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <input id="inspoSearchInput" type="text" placeholder="Search outfits, poses, decor..."
+            class="flex-1 min-w-[150px] px-3 py-1.5 text-xs sm:text-sm bg-white border border-slate-200 rounded-full" />
+          <select id="filterInspoCategory" class="px-3 py-1.5 text-xs border border-slate-200 rounded-full bg-white">
+            <option value="">All Categories</option>
+            <option>Outfit</option>
+            <option>Pose</option>
+            <option>Decor</option>
+            <option>Makeup</option>
+            <option>Mehendi</option>
+            <option>Reel Idea</option>
+          </select>
+          <select id="filterInspoCeremony" class="px-3 py-1.5 text-xs border border-slate-200 rounded-full bg-white">
+            <option value="">All Events</option>
+            <option>Dholki</option>
+            <option>Mehndi</option>
+            <option>Nikkah</option>
+            <option>Baraat</option>
+            <option>Walima</option>
+            <option>Other</option>
+          </select>
+        </div>
+
+        <div id="insposGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- 5. SCHEDULE VIEW -->
+      <section id="view-schedule" class="hidden space-y-4">
+        <div>
+          <h2 class="text-xl font-bold text-slate-900">Wedding schedule</h2>
+          <p class="text-xs text-slate-500">A little planning goes a long way.</p>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200/70 p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-bold text-slate-900 text-sm">Filming agenda</h3>
+            <span class="text-slate-400">📅</span>
+          </div>
+          <div id="scheduleAgenda" class="divide-y divide-slate-100"></div>
+        </div>
+
+        <div class="rounded-2xl bg-[#ede9fe]/70 border border-purple-100 p-4 text-xs font-medium text-[#5b3fd9]">
+          ✦ Remember to keep some time for spontaneous reels!
+        </div>
+      </section>
+
+      <!-- 6. MESSAGES / CREW CHAT VIEW -->
+      <section id="view-messages" class="hidden space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-xl font-bold text-slate-900">Crew chat</h2>
+            <p class="text-xs text-slate-500">Plans, ideas and everything in between.</p>
+          </div>
+          <select id="chatChannelSelect"
+            class="text-xs border border-slate-200 rounded-full px-3 py-1.5 bg-white font-semibold text-[#5b3fd9] max-w-[220px]">
+            <option value="group">📢 Main Wedding Chat</option>
+          </select>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200/70 shadow-sm flex flex-col h-[calc(100dvh-250px)] min-h-[430px]">
+          <div class="p-3.5 border-b border-slate-100 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-9 h-9 rounded-xl bg-[#ede9fe] text-[#7c5dfa] flex items-center justify-center shrink-0">💬</div>
+              <div class="min-w-0">
+                <div id="chatHeaderTitle" class="font-bold text-slate-900 text-sm truncate">The wedding crew</div>
+                <div id="chatHeaderSub" class="text-xs text-slate-500 truncate">Main chat · stickers, emojis & text</div>
+              </div>
+            </div>
+            <button id="backToMainChatBtn" type="button" class="hidden text-xs font-semibold text-[#7c5dfa] hover:underline shrink-0">
+              ← Main Chat
+            </button>
+          </div>
+
+          <div id="chatMessages" class="flex-1 overflow-y-auto p-4 space-y-3 bg-[#faf9fd]"></div>
+
+          <!-- Wedding Stickers Tray -->
+          <div id="stickerTray" class="hidden border-t border-slate-100 bg-[#f7f5fe] p-3">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-bold text-[#5b3fd9] uppercase tracking-wider">Wedding Stickers (tap to send)</span>
+              <button id="closeStickerTrayBtn" type="button" class="text-xs text-slate-400 hover:text-slate-600">&times;</button>
+            </div>
+            <div id="stickerGrid" class="grid grid-cols-4 gap-2"></div>
+          </div>
+
+          <form id="chatForm" class="p-3 border-t border-slate-100 space-y-2 bg-white rounded-b-2xl">
+            <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+              <button id="toggleStickerBtn" type="button"
+                class="px-2.5 py-1 rounded-full bg-[#ede9fe] text-[#5b3fd9] font-semibold text-xs hover:opacity-90 shrink-0 transition">
+                🎨 Stickers
+              </button>
+              <button type="button" class="quick-emoji px-2 py-0.5 rounded-full bg-slate-100 hover:bg-slate-200 text-xs shrink-0" data-emoji="💜">💜</button>
+              <button type="button" class="quick-emoji px-2 py-0.5 rounded-full bg-slate-100 hover:bg-slate-200 text-xs shrink-0" data-emoji="😂">😂</button>
+              <button type="button" class="quick-emoji px-2 py-0.5 rounded-full bg-slate-100 hover:bg-slate-200 text-xs shrink-0" data-emoji="✨">✨</button>
+              <button type="button" class="quick-emoji px-2 py-0.5 rounded-full bg-slate-100 hover:bg-slate-200 text-xs shrink-0" data-emoji="💃">💃</button>
+              <button type="button" class="quick-emoji px-2 py-0.5 rounded-full bg-slate-100 hover:bg-slate-200 text-xs shrink-0" data-emoji="🔥">🔥</button>
+              <button type="button" class="quick-emoji px-2 py-0.5 rounded-full bg-slate-100 hover:bg-slate-200 text-xs shrink-0" data-emoji="🥂">🥂</button>
+            </div>
+            <div class="flex gap-2">
+              <input id="chatInput" type="text" placeholder="Say something..." required
+                class="flex-1 px-4 py-2.5 text-sm border border-slate-200 rounded-full focus:outline-none focus:ring-2 focus:ring-[#c4b5fd]" />
+              <button type="submit"
+                class="w-10 h-10 rounded-full bg-[#7c5dfa] hover:bg-[#6a48f0] text-white flex items-center justify-center shadow-sm shrink-0">
+                ➤
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- 7. SETTINGS VIEW -->
+      <section id="view-settings" class="hidden space-y-4">
+        <div>
+          <h2 class="text-xl font-bold text-slate-900">Your space</h2>
+          <p class="text-xs text-slate-500">Make the studio feel like yours.</p>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200/70 p-5 shadow-sm space-y-4">
+          <div class="flex items-center gap-3">
+            <div id="settingsAvatar" class="w-12 h-12 rounded-full bg-[#e6d5c3] text-slate-800 font-bold text-lg flex items-center justify-center overflow-hidden">👤</div>
+            <div>
+              <div id="settingsName" class="font-bold text-slate-900">Guest</div>
+              <div id="settingsRole" class="text-xs text-slate-500">Wedding crew member</div>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="document.getElementById('openAuthModalBtn').click()"
+              class="px-4 py-2 text-xs font-semibold bg-slate-900 text-white rounded-full hover:bg-slate-800">
+              Sign in / Switch Google Account
+            </button>
+            <a href="/api/messages/export" download="wedding-chat-history.json"
+              class="px-4 py-2 text-xs font-semibold border border-slate-200 text-slate-700 rounded-full hover:bg-slate-50">
+              💾 Export Full Chat History
+            </a>
+            <button id="openServerModalBtn" type="button"
+              class="px-4 py-2 text-xs font-semibold border border-slate-200 text-slate-700 rounded-full hover:bg-slate-50">
+              🌐 Backend Server URL
+            </button>
+          </div>
+          <p class="text-[11px] text-slate-400">
+            Only one active device is allowed per email at a time. All chat history is saved permanently in the database.
+          </p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Floating Crew Chat Pill -->
+  <button id="floatingChatBtn" type="button" onclick="navigateTo('messages')"
+    class="fixed bottom-5 right-5 z-20 px-4 py-2.5 rounded-full bg-[#7c5dfa] hover:bg-[#6a48f0] text-white text-xs sm:text-sm font-semibold shadow-lg flex items-center gap-2 transition">
+    <span>💬</span><span>Crew chat</span>
+  </button>
+
+  <!-- Mobile Drawer Menu -->
+  <div id="mobileDrawer" class="hidden fixed inset-0 bg-black/40 z-50 lg:hidden">
+    <div class="w-64 bg-white h-full p-4 space-y-1 shadow-xl">
+      <div class="flex items-center justify-between pb-3 mb-2 border-b border-slate-100">
+        <span class="font-bold text-slate-900">the wedding edit.</span>
+        <button id="closeMobileDrawerBtn" class="text-xl text-slate-400">&times;</button>
+      </div>
+      <button data-nav="overview" class="nav-item w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50"><span>⊞</span><span>Overview</span></button>
+      <button data-nav="reels" class="nav-item w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50"><span>🎬</span><span>All reels</span></button>
+      <button data-nav="add-reel" class="nav-item w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50"><span>⊕</span><span>Add reel</span></button>
+      <button data-nav="inspos" class="nav-item w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50"><span>🔖</span><span>Saved ideas</span></button>
+      <button data-nav="schedule" class="nav-item w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50"><span>📅</span><span>Schedule</span></button>
+      <button data-nav="messages" class="nav-item w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50"><span>💬</span><span>Messages</span></button>
+      <button data-nav="settings" class="nav-item w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50"><span>⚙️</span><span>Settings</span></button>
+    </div>
+  </div>
+
+  <!-- Add Inspo Modal -->
+  <div id="inspoModal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-lg font-bold text-slate-900">✨ Add Wedding Inspo</h3>
+        <button id="closeInspoModalBtn" class="text-slate-400 hover:text-slate-600 text-2xl leading-none">&times;</button>
+      </div>
+      <form id="inspoForm" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Inspo Title *</label>
+          <input name="title" type="text" required placeholder="e.g., Pastel Lehenga for Mehndi"
+            class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Category</label>
+            <select name="category" class="w-full px-2.5 py-2 text-sm border border-slate-200 rounded-xl bg-white">
+              <option>Outfit</option>
+              <option>Pose</option>
+              <option>Decor</option>
+              <option>Makeup</option>
+              <option>Mehendi</option>
+              <option>Reel Idea</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Event</label>
+            <select name="ceremony" class="w-full px-2.5 py-2 text-sm border border-slate-200 rounded-xl bg-white">
+              <option>Dholki</option>
+              <option>Mehndi</option>
+              <option>Nikkah</option>
+              <option>Baraat</option>
+              <option>Walima</option>
+              <option>Other</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Upload Image (from phone / gallery)</label>
+          <input name="image" type="file" accept="image/*"
+            class="w-full text-sm text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-[#ede9fe] file:text-[#5b3fd9] file:font-semibold" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Or Paste Image URL (optional)</label>
+          <input name="image_url" type="url" placeholder="https://..."
+            class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Notes</label>
+          <textarea name="notes" rows="2" placeholder="Color, pose tip, outfit idea..."
+            class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" id="cancelInspoModalBtn" class="px-4 py-2 text-sm text-slate-600 hover:bg-slate-100 rounded-full">Cancel</button>
+          <button type="submit" class="px-5 py-2 text-sm font-semibold bg-[#7c5dfa] text-white rounded-full hover:bg-[#6a48f0]">Save Inspo</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Google / Account Sign-In Modal -->
+  <div id="authModal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-2">
+        <h3 class="text-xl font-bold text-slate-900">✨ Sign in with Google</h3>
+        <button id="closeAuthModalBtn" class="text-slate-400 hover:text-slate-600 text-2xl leading-none">&times;</button>
+      </div>
+      <p class="text-xs text-slate-500 mb-3">
+        Sign in so your name appears on reels, inspos, and in crew chat.
+      </p>
+      <div id="sessionTimeoutBanner" class="hidden mb-3 px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-xs font-medium text-amber-800">
+        ⏰ Your session timed out after a long break. Please sign in again to continue!
+      </div>
+
+      <div id="googleBtnContainer" class="flex justify-center empty:hidden mb-4"></div>
+
+      <form id="guestAuthForm" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Your Name</label>
+          <input id="guestNameInput" type="text" required placeholder="e.g., Hira"
+            class="w-full px-3 py-2.5 text-sm border border-slate-200 rounded-xl" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Gmail Address</label>
+            <input id="guestEmailInput" type="email" required placeholder="hira@gmail.com"
+              class="w-full px-3 py-2.5 text-sm border border-slate-200 rounded-xl" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Side / Role</label>
+            <select id="guestRoleInput" class="w-full px-2.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-white">
+              <option>Cousin</option>
+              <option>Bride Side</option>
+              <option>Groom Side</option>
+              <option>Editor</option>
+              <option>Host</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit"
+          class="w-full py-2.5 px-4 bg-[#7c5dfa] hover:bg-[#6a48f0] text-white text-sm font-semibold rounded-full shadow-sm transition">
+          Continue
+        </button>
+      </form>
+
+      <div class="border-t border-slate-100 pt-3 mt-4 flex items-center justify-between gap-2">
+        <span class="text-[11px] text-slate-400">One active login per email</span>
+        <button id="logoutBtn" type="button"
+          class="hidden px-4 py-2 text-xs font-semibold text-rose-600 border border-rose-200 bg-rose-50 hover:bg-rose-100 rounded-full">
+          Log out
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Server URL Modal -->
+  <div id="serverModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-lg font-bold text-slate-900">🌐 Backend Server URL</h3>
+        <button id="closeServerModalBtn" class="text-slate-400 hover:text-slate-600 text-xl">&times;</button>
+      </div>
+      <p class="text-xs text-slate-600 mb-3">
+        Leave blank when using the browser on your PC, or enter your server URL (e.g. <code>http://192.168.100.9:3000</code>).
+      </p>
+      <form id="serverForm" class="space-y-3">
+        <input id="serverUrlInput" type="url" placeholder="http://192.168.100.9:3000"
+          class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" />
+        <div class="flex justify-end gap-2">
+          <button type="button" id="cancelServerModalBtn" class="px-4 py-2 text-sm text-slate-600 hover:bg-slate-100 rounded-full">Cancel</button>
+          <button type="submit" class="px-4 py-2 text-sm font-semibold bg-[#7c5dfa] text-white rounded-full">Save & Reload</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Image Lightbox Modal -->
+  <div id="lightboxModal" class="hidden fixed inset-0 bg-black/80 z-[60] flex items-center justify-center p-4">
+    <div class="max-w-2xl w-full bg-white rounded-2xl overflow-hidden shadow-2xl">
+      <div class="p-3 flex items-center justify-between border-b border-slate-100">
+        <span id="lightboxTitle" class="font-bold text-sm text-slate-900 truncate"></span>
+        <button id="closeLightboxBtn" class="text-slate-400 hover:text-slate-700 text-2xl leading-none px-1">&times;</button>
+      </div>
+      <div class="bg-black flex items-center justify-center max-h-[75vh]">
+        <img id="lightboxImg" src="" alt="" class="max-h-[75vh] w-auto object-contain" />
+      </div>
+    </div>
+  </div>
+
+  <script src="/offline.js"></script>
+  <script src="/app.js"></script>
+</body>
+
+</html>

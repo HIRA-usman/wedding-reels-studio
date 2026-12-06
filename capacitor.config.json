@@ -1,0 +1,8 @@
+{
+  "appId": "com.weddingreels.studio",
+  "appName": "Wedding Reels Studio",
+  "webDir": "public",
+  "android": {
+    "allowMixedContent": true
+  }
+}

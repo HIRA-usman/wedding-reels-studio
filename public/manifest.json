@@ -1,0 +1,16 @@
+{
+  "name": "Cousin's Wedding Reels Studio",
+  "short_name": "Wedding Reels",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fff1f2",
+  "theme_color": "#e11d48",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

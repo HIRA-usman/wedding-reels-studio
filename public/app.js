@@ -518,6 +518,8 @@ function renderReels() {
         const key = `cover:${r.id}`;
         if (!localBlobUrls.has(key)) localBlobUrls.set(key, URL.createObjectURL(r._coverBlob));
         coverSrc = localBlobUrls.get(key);
+      } else if (r.cover_data) {
+        coverSrc = r.cover_data;
       } else if (r.cover_filename) {
         coverSrc = `${getApiBase()}/uploads/${encodeURIComponent(r.cover_filename)}`;
       } else if (r.thumbnail_url) {
@@ -658,6 +660,8 @@ function renderInspos() {
         const key = `inspo:${item.id}`;
         if (!localBlobUrls.has(key)) localBlobUrls.set(key, URL.createObjectURL(item._imageBlob));
         imgSrc = localBlobUrls.get(key);
+      } else if (item.image_data) {
+        imgSrc = item.image_data;
       } else if (item.image_filename) {
         imgSrc = `${getApiBase()}/uploads/${encodeURIComponent(item.image_filename)}`;
       } else if (item.image_url) {
@@ -1006,7 +1010,6 @@ document.getElementById('reelForm')?.addEventListener('submit', async (e) => {
   } catch (err) {
     if (isNetworkError(err)) {
       state.isOnline = false;
-      const videoFile = form.querySelector('input[name="video"]')?.files?.[0] || null;
       const coverFile = form.querySelector('input[name="cover"]')?.files?.[0] || null;
       const fields = {
         title: form.querySelector('[name="title"]').value.trim(),
@@ -1022,17 +1025,15 @@ document.getElementById('reelForm')?.addEventListener('submit', async (e) => {
         ...fields,
         video_filename: '',
         cover_filename: '',
+        cover_data: '',
         thumbnail_url: '',
         assignees: state.people.filter((p) => selectedIds.includes(p.id)),
         _pending: true,
-        _videoBlob: videoFile,
         _coverBlob: coverFile,
       };
       await OfflineStore.queueAdd({
         type: 'CREATE_REEL',
         fields,
-        videoBlob: videoFile,
-        videoName: videoFile ? videoFile.name : '',
         coverBlob: coverFile,
         coverName: coverFile ? coverFile.name : '',
         localReel,
